@@ -42,6 +42,8 @@ export function createApp(ctx) {
     let i = -1;
     const next = async () => { i++; return i < ctx.hooks.around.length ? ctx.hooks.around[i](r, route, next) : run(); };
     const out = await next();
+    // On serverless the instance can be frozen right after the response, so a change is written to the database before replying.
+    if (req.method !== 'GET' && !route.opts.stream && ctx.db.timer && ctx.pgPrimary?.enabled()) await ctx.pgPrimary.sync();
     if (route.opts.stream || res.writableEnded || res.headersSent) return;
     if (out && out.__raw) return send(res, out.__raw.status || 200, out.__raw.body, out.__raw.headers);
     send(res, route.opts.status || 200, out ?? { ok: true });

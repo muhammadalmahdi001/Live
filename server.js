@@ -1,10 +1,11 @@
 import path from 'node:path'; import fs from 'node:fs';
 import { loadConfig } from './src/core/config.js'; import { Store } from './src/core/store.js'; import { createApp } from './src/core/http.js';
 import { loadServices } from './src/core/loader.js'; import { HttpError, uid, validate } from './src/core/util.js';
-import { EventEmitter } from 'node:events'; import { makeKit } from './src/core/kit.js';
+import { EventEmitter } from 'node:events'; import { makeKit } from './src/core/kit.js'; import { adoptDatabaseUrl, restoreIfMissing } from './src/core/pg-primary.js';
 export async function boot({ port, dataDir } = {}) {
   if (dataDir) process.env.LC_DATA_DIR = dataDir;
   const cfg = loadConfig(); if (port !== undefined) cfg.port = port;
+  adoptDatabaseUrl(); const pgRestore = await restoreIfMissing(cfg.dataDir); if (pgRestore !== 'off') console.log('pg_primary', pgRestore);
   const ctx = { cfg, db: new Store(path.join(cfg.dataDir, 'db.json')), bus: new EventEmitter(), HttpError, validate, uid, now: () => Date.now(), registry: {}, closes: {}, timers: [], joinChecks: [], conflictChecks: [],
     log: { info: () => {}, error: (m, x) => console.error(JSON.stringify({ level: 'error', msg: m, ...x })) } };
   ctx.bus.setMaxListeners(500); ctx.kit = makeKit(ctx);
