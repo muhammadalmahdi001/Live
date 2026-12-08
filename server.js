@@ -11,10 +11,8 @@ export async function boot({ port, dataDir } = {}) {
   ctx.sstate = (sid, name, init) => { const t = ctx.db.t('sstate'); const id = sid + ':' + name; let r = t.get(id); if (!r) r = t.insert({ id, sessionId: sid, name, v: typeof init === 'function' ? init() : init }); return r.v; };
   ctx.save = () => ctx.db.dirty();
   const server = createApp(ctx); ctx.server = server;
-  const t0 = Date.now(); const trace = process.env.VERCEL ? (m) => console.log(`[boot +${Date.now() - t0}ms] ${m}`) : () => {};
-  const mods = await loadServices(); ctx.services = mods; trace(`loaded ${mods.length} services`);
-  for (const m of mods) { const ti = Date.now(); for (const [c, v] of Object.entries(m.codes)) ctx.registry[c] = { status: v[0], name: v[1], note: v[2], service: m.id, file: m.file, group: m.group || null }; for (const [lc, v] of Object.entries(m.closes || {})) ctx.closes[lc] = { status: v[0], note: v[1] || null, by: Object.keys(m.codes)[0], service: m.id }; await m.init?.(ctx); if (Date.now() - ti > 300) trace(`slow init ${m.file} ${Date.now() - ti}ms`); }
-  trace('services initialised');
+  const mods = await loadServices(); ctx.services = mods;
+  for (const m of mods) { for (const [c, v] of Object.entries(m.codes)) ctx.registry[c] = { status: v[0], name: v[1], note: v[2], service: m.id, file: m.file, group: m.group || null }; for (const [lc, v] of Object.entries(m.closes || {})) ctx.closes[lc] = { status: v[0], note: v[1] || null, by: Object.keys(m.codes)[0], service: m.id }; await m.init?.(ctx); }
   // wiring check: every batch-3 UI action must point at a real route (so the frontend can never call something that does not exist)
   ctx.wiringProblems = [];
   for (const m of mods) { if (!m.ui) continue; if (!m.ui.actions?.length && !m.ui.live && !m.ui.liveGlobal) ctx.wiringProblems.push(`${m.file}: ui declares no actions or live module`);
@@ -23,9 +21,9 @@ export async function boot({ port, dataDir } = {}) {
   { const seen = new Map(); for (const rt of ctx.routeTable) { const k = rt.method + ' ' + rt.p.replace(/:[a-zA-Z]+/g, ':x'); if (seen.has(k)) ctx.wiringProblems.push(`duplicate route ${k}: the second registration can never be reached`); seen.set(k, 1); } }
   ctx.routeTable.forEach((a, i) => { const sample = a.p.replace(/:[a-zA-Z]+/g, 'x'); for (let j = 0; j < i; j++) { const b = ctx.routeTable[j]; if (b.method === a.method && b.p !== a.p && b.re.test(sample)) { ctx.wiringProblems.push(`route ${a.method} ${a.p} is shadowed by earlier ${b.p}`); break; } } });
   if (ctx.wiringProblems.length && process.env.LC_STRICT_WIRING !== '0') throw new Error('UI wiring problems:\n  ' + ctx.wiringProblems.join('\n  '));
-  trace(`listening on ${cfg.port}`);
-  await new Promise(ok => server.listen(cfg.port, ok));
-  ctx.port = server.address().port; trace(`listen done port=${ctx.port}`);
+  // Vercel's runtime only completes listen() after this module finishes evaluating, so awaiting it from top-level await deadlocks start-up.
+  if (process.env.VERCEL) { server.listen(cfg.port); ctx.port = cfg.port; }
+  else { await new Promise(ok => server.listen(cfg.port, ok)); ctx.port = server.address().port; }
   const stop = async () => { for (const t of ctx.timers) clearInterval(t); ctx.rt?.closeAll?.(); ctx.db.flush(); await new Promise(ok => server.close(ok)); };
   ctx.stop = stop;
   return ctx;
