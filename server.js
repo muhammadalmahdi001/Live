@@ -21,13 +21,14 @@ export async function boot({ port, dataDir } = {}) {
   { const seen = new Map(); for (const rt of ctx.routeTable) { const k = rt.method + ' ' + rt.p.replace(/:[a-zA-Z]+/g, ':x'); if (seen.has(k)) ctx.wiringProblems.push(`duplicate route ${k}: the second registration can never be reached`); seen.set(k, 1); } }
   ctx.routeTable.forEach((a, i) => { const sample = a.p.replace(/:[a-zA-Z]+/g, 'x'); for (let j = 0; j < i; j++) { const b = ctx.routeTable[j]; if (b.method === a.method && b.p !== a.p && b.re.test(sample)) { ctx.wiringProblems.push(`route ${a.method} ${a.p} is shadowed by earlier ${b.p}`); break; } } });
   if (ctx.wiringProblems.length && process.env.LC_STRICT_WIRING !== '0') throw new Error('UI wiring problems:\n  ' + ctx.wiringProblems.join('\n  '));
-  // Vercel's runtime only completes listen() after this module finishes evaluating, so awaiting it from top-level await deadlocks start-up.
-  if (process.env.VERCEL) { server.listen(cfg.port); ctx.port = cfg.port; }
+  // On Vercel the runtime takes the default-exported server and handles listening itself.
+  if (process.env.VERCEL) ctx.port = cfg.port;
   else { await new Promise(ok => server.listen(cfg.port, ok)); ctx.port = server.address().port; }
   const stop = async () => { for (const t of ctx.timers) clearInterval(t); ctx.rt?.closeAll?.(); ctx.db.flush(); await new Promise(ok => server.close(ok)); };
   ctx.stop = stop;
   return ctx;
 }
+let vercelServer;
 if (process.env.VERCEL || (process.argv[1] && process.argv[1].endsWith('server.js'))) {
   if (process.env.VERCEL) process.env.LC_DATA_DIR ||= '/tmp/lc-data'; // Vercel: only /tmp is writable, and it is wiped
   const ctx = await boot();
@@ -38,4 +39,6 @@ if (process.env.VERCEL || (process.argv[1] && process.argv[1].endsWith('server.j
   }
   console.log(`MEASUR Live Class on http://localhost:${ctx.port}  services=${ctx.services.length} features=${Object.keys(ctx.registry).length}`);
   for (const s of ['SIGINT', 'SIGTERM']) process.on(s, async () => { await ctx.stop(); process.exit(0); });
+  vercelServer = process.env.VERCEL ? ctx.server : undefined;
 }
+export default vercelServer;
