@@ -1,6 +1,7 @@
-/* MEASUR Live Class — design tokens.
-   Brand direction "Measured craft": workshop green for trust and primary actions,
-   tape-measure amber for the one thing to notice, warm neutrals for long sessions.
+/* MAU VIRTUAL CLASS PLATFORM — design tokens.
+   Brand colours come from the MAU Business College logo: navy for trust and primary actions,
+   gold for the one thing to notice, green for success, cool neutrals for long sessions.
+   --green is the primary brand colour (MAU navy). The token name is kept so every existing rule keeps working.
    Status always pairs colour with an icon and a word. */
 
 @font-face {
@@ -21,33 +22,33 @@
 
 :root {
   /* Brand */
-  --green: #0f5c4d;
-  --green-hover: #0b4a3e;
-  --green-press: #083b31;
-  --amber: #f2c46d;
-  --amber-deep: #e0aa42;
-  --graphite: #14201c;
-  --mint: #e6f2ef;
-  --mint-line: #c9e0da;
-  --canvas: #f6f5f1;
+  --green: #002870;
+  --green-hover: #001f5a;
+  --green-press: #001747;
+  --amber: #f8c000;
+  --amber-deep: #d9a500;
+  --graphite: #0a1630;
+  --mint: #e8eef9;
+  --mint-line: #c6d3ec;
+  --canvas: #f5f7fb;
   --surface: #ffffff;
   --surface-raised: #ffffff;
 
   /* Text */
-  --ink: #14201c;
-  --ink-2: #4a5a55;
-  --ink-3: #6b7a75;
+  --ink: #0a1630;
+  --ink-2: #3d4963;
+  --ink-3: #5f6a85;
   --ink-on-green: #ffffff;
-  --link: #0f5c4d;
+  --link: #002870;
 
   /* Lines */
-  --line: #dcdfd9;
-  --line-strong: #b9c0ba;
-  --line-soft: #ebede8;
+  --line: #d8dee9;
+  --line-strong: #b3bccf;
+  --line-soft: #e8ecf3;
 
   /* Status: text colour / soft fill */
-  --covered: #1e7b4a;
-  --covered-bg: #e5f1ea;
+  --covered: #005830;
+  --covered-bg: #e1f0e7;
   --waiting: #8a5300;
   --waiting-bg: #faebd2;
   --problem: #b3261e;
@@ -83,8 +84,8 @@
   --s-6: 32px;
   --s-7: 48px;
   --tap: 44px;
-  --shadow-1: 0 1px 2px rgba(20, 32, 28, 0.05);
-  --shadow-2: 0 8px 28px rgba(20, 32, 28, 0.12);
+  --shadow-1: 0 1px 2px rgba(10, 22, 48, 0.05);
+  --shadow-2: 0 8px 28px rgba(10, 22, 48, 0.12);
   --focus-ring: 0 0 0 3px var(--amber);
   --sidebar-w: 248px;
   --topbar-h: 68px;
@@ -92,26 +93,26 @@
 
 /* Dark theme: same hues, lightened. */
 :root[data-theme='dark'] {
-  --green: #3fa58f;
-  --green-hover: #53b8a1;
-  --green-press: #6ccab3;
-  --ink-on-green: #07201a;
-  --amber: #f2c46d;
-  --graphite: #0d1613;
-  --mint: #16302a;
-  --mint-line: #24493f;
-  --canvas: #0f1815;
-  --surface: #17231f;
-  --surface-raised: #1d2b26;
-  --ink: #eef3f0;
-  --ink-2: #b6c4be;
-  --ink-3: #8c9c96;
-  --link: #7fd1bd;
-  --line: #2b3b36;
-  --line-strong: #435650;
-  --line-soft: #22302b;
+  --green: #7da2f0;
+  --green-hover: #94b3f4;
+  --green-press: #abc3f7;
+  --ink-on-green: #06122b;
+  --amber: #f8c000;
+  --graphite: #060d1f;
+  --mint: #14213f;
+  --mint-line: #243659;
+  --canvas: #0a1326;
+  --surface: #101b34;
+  --surface-raised: #16233f;
+  --ink: #eef2fb;
+  --ink-2: #bcc6dc;
+  --ink-3: #8f9bb8;
+  --link: #9db8f5;
+  --line: #25324f;
+  --line-strong: #3a4a6e;
+  --line-soft: #1b2744;
   --covered: #6fd09b;
-  --covered-bg: #153326;
+  --covered-bg: #11301f;
   --waiting: #f0b866;
   --waiting-bg: #3a2c12;
   --problem: #ff9a92;
@@ -133,25 +134,25 @@
 
 @media (prefers-color-scheme: dark) {
   :root[data-theme='auto'] {
-    --green: #3fa58f;
-    --green-hover: #53b8a1;
-    --green-press: #6ccab3;
-    --ink-on-green: #07201a;
-    --graphite: #0d1613;
-    --mint: #16302a;
-    --mint-line: #24493f;
-    --canvas: #0f1815;
-    --surface: #17231f;
-    --surface-raised: #1d2b26;
-    --ink: #eef3f0;
-    --ink-2: #b6c4be;
-    --ink-3: #8c9c96;
-    --link: #7fd1bd;
-    --line: #2b3b36;
-    --line-strong: #435650;
-    --line-soft: #22302b;
+    --green: #7da2f0;
+    --green-hover: #94b3f4;
+    --green-press: #abc3f7;
+    --ink-on-green: #06122b;
+    --graphite: #060d1f;
+    --mint: #14213f;
+    --mint-line: #243659;
+    --canvas: #0a1326;
+    --surface: #101b34;
+    --surface-raised: #16233f;
+    --ink: #eef2fb;
+    --ink-2: #bcc6dc;
+    --ink-3: #8f9bb8;
+    --link: #9db8f5;
+    --line: #25324f;
+    --line-strong: #3a4a6e;
+    --line-soft: #1b2744;
     --covered: #6fd09b;
-    --covered-bg: #153326;
+    --covered-bg: #11301f;
     --waiting: #f0b866;
     --waiting-bg: #3a2c12;
     --problem: #ff9a92;

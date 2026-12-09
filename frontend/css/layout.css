@@ -40,8 +40,9 @@
 }
 .brand-name {
   font-weight: 700;
-  line-height: 1.15;
-  font-size: 1.05rem;
+  line-height: 1.2;
+  font-size: 0.9rem;
+  letter-spacing: 0.01em;
 }
 .brand-name small {
   display: block;
@@ -295,7 +296,7 @@
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(20, 32, 28, 0.5);
+    background: rgba(10, 22, 48, 0.5);
     z-index: 450;
   }
   .topbar {

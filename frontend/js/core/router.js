@@ -88,7 +88,7 @@ export async function startRouter({ outlet, getUser, onRoute, notFound, forbidde
     app.set({ route: path });
     document.title =
       (typeof route.title === 'function' ? route.title(params) : route.title || 'Live class') +
-      ' · MEASUR Live Class';
+      ' · MAU VIRTUAL CLASS PLATFORM';
     const view = scope();
     const ctx = {
       root: outlet,
@@ -99,7 +99,7 @@ export async function startRouter({ outlet, getUser, onRoute, notFound, forbidde
       scope: view,
       navigate,
       setTitle: t => {
-        document.title = t + ' · MEASUR Live Class';
+        document.title = t + ' · MAU VIRTUAL CLASS PLATFORM';
       },
     };
     outlet.setAttribute('aria-busy', 'true');
