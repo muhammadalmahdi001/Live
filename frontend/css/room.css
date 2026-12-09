@@ -556,7 +556,7 @@ canvas.wb {
   font-weight: 700;
   font-size: 1.6rem;
   color: #fff;
-  background: radial-gradient(circle at 50% 40%, #2a3b36, #131c19);
+  background: radial-gradient(circle at 50% 40%, #1b2a4d, #0c1530);
 }
 .tile.video-off .tile-off {
   display: flex;
