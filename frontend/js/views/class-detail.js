@@ -74,7 +74,7 @@ export default async function classDetail({ root, me, params, scope, navigate })
     const staff = ['lead', 'co', 'admin'].includes(access.relation || s.relation);
     const lead = ['lead', 'admin'].includes(access.relation || s.relation);
     const editable = ['draft', 'scheduled', 'open'].includes(s.status);
-    document.title = s.title + ' · MEASUR Live Class';
+    document.title = s.title + ' · MAU VIRTUAL CLASS PLATFORM';
 
     const joinable = access.allowed && (s.status === 'live' || s.join?.ok || staff);
     const primary =

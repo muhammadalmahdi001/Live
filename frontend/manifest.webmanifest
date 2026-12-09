@@ -1,10 +1,10 @@
 {
-  "name": "MEASUR Live Class",
-  "short_name": "Live class",
+  "name": "MAU VIRTUAL CLASS PLATFORM",
+  "short_name": "MAU Virtual Class",
   "description": "Join live classes, see your attendance and watch replays.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f6f5f1",
-  "theme_color": "#0f5c4d",
+  "background_color": "#f5f7fb",
+  "theme_color": "#002870",
   "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }

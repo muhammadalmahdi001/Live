@@ -163,7 +163,7 @@ export function buildShell(me, { onSignedOut }) {
       'a',
       { class: 'brand', href: '#/' },
       h('span', { class: 'brand-mark' }, brandMark()),
-      h('span', { class: 'brand-name' }, lt('Live class'), h('small', {}, 'MEASUR Business College')),
+      h('span', { class: 'brand-name' }, 'MAU VIRTUAL CLASS PLATFORM', h('small', {}, 'MAU Business College')),
     ),
     nav,
     h('div', { class: 'sidebar-foot' }, themeBtn, textBtn),

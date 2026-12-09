@@ -2,10 +2,20 @@ import path from 'node:path'; import fs from 'node:fs';
 import { loadConfig } from './src/core/config.js'; import { Store } from './src/core/store.js'; import { createApp } from './src/core/http.js';
 import { loadServices } from './src/core/loader.js'; import { HttpError, uid, validate } from './src/core/util.js';
 import { EventEmitter } from 'node:events'; import { makeKit } from './src/core/kit.js';
+import { loadPrimarySnapshot } from './src/core/pg-primary.js';
+// Neon (Vercel integration) provides DATABASE_URL; the PG wire client and replicator read LC_PG_URL.
+process.env.LC_PG_URL ||= process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL || '';
+if (!process.env.LC_PG_URL) delete process.env.LC_PG_URL;
+// Neon is the main data store whenever it is configured; set LC_PG_PRIMARY=0 to opt out.
+if (process.env.LC_PG_URL && process.env.LC_PG_PRIMARY === undefined) process.env.LC_PG_PRIMARY = '1';
+// Vercel functions can only write to /tmp; the local file there is a working copy rebuilt from Neon at boot.
+if (process.env.VERCEL && !process.env.LC_DATA_DIR) process.env.LC_DATA_DIR = '/tmp/lc-data';
 export async function boot({ port, dataDir } = {}) {
   if (dataDir) process.env.LC_DATA_DIR = dataDir;
   const cfg = loadConfig(); if (port !== undefined) cfg.port = port;
-  const ctx = { cfg, db: new Store(path.join(cfg.dataDir, 'db.json')), bus: new EventEmitter(), HttpError, validate, uid, now: () => Date.now(), registry: {}, closes: {}, timers: [], joinChecks: [], conflictChecks: [],
+  const dbFile = path.join(cfg.dataDir, 'db.json');
+  const primary = await loadPrimarySnapshot(dbFile);
+  const ctx = { cfg, db: new Store(dbFile), pgPrimary: primary, bus: new EventEmitter(), HttpError, validate, uid, now: () => Date.now(), registry: {}, closes: {}, timers: [], joinChecks: [], conflictChecks: [],
     log: { info: () => {}, error: (m, x) => console.error(JSON.stringify({ level: 'error', msg: m, ...x })) } };
   ctx.bus.setMaxListeners(500); ctx.kit = makeKit(ctx);
   ctx.sstate = (sid, name, init) => { const t = ctx.db.t('sstate'); const id = sid + ':' + name; let r = t.get(id); if (!r) r = t.insert({ id, sessionId: sid, name, v: typeof init === 'function' ? init() : init }); return r.v; };
@@ -13,6 +23,8 @@ export async function boot({ port, dataDir } = {}) {
   const server = createApp(ctx); ctx.server = server;
   const mods = await loadServices(); ctx.services = mods;
   for (const m of mods) { for (const [c, v] of Object.entries(m.codes)) ctx.registry[c] = { status: v[0], name: v[1], note: v[2], service: m.id, file: m.file, group: m.group || null }; for (const [lc, v] of Object.entries(m.closes || {})) ctx.closes[lc] = { status: v[0], note: v[1] || null, by: Object.keys(m.codes)[0], service: m.id }; await m.init?.(ctx); }
+  // first run against an empty database: push the existing local data up so Neon holds it from now on
+  if (primary.enabled && !primary.restored) ctx.db.flush();
   // wiring check: every batch-3 UI action must point at a real route (so the frontend can never call something that does not exist)
   ctx.wiringProblems = [];
   for (const m of mods) { if (!m.ui) continue; if (!m.ui.actions?.length && !m.ui.live && !m.ui.liveGlobal) ctx.wiringProblems.push(`${m.file}: ui declares no actions or live module`);

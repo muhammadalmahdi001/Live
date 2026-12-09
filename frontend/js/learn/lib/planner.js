@@ -193,7 +193,7 @@ export function toIcs(
       `DTEND:${icsStamp(s.plannedEnd)}`,
       `SUMMARY:${escapeIcs(s.title)}`,
       `DESCRIPTION:${escapeIcs(`Live class for ${s.cohortId || 'your cohort'}. Open the class page to join.`)}`,
-      'LOCATION:MEASUR Live Class (online)',
+      'LOCATION:MAU VIRTUAL CLASS PLATFORM (online)',
       ...(origin ? [`URL:${origin}/#/classes/${s.id}`] : []),
       'STATUS:CONFIRMED',
     );
