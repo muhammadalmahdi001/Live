@@ -137,7 +137,7 @@ export function renderLogin(root, { onSignedIn, notice }) {
             ].map(t => h('li', {}, icon('check-circle'), t)),
           ),
         ),
-        h('p', { class: 'small' }, lt('MEASUR Business College · Live classes')),
+        h('p', { class: 'small' }, 'MAU Business College · ', lt('Live classes')),
       ),
       h(
         'section',
