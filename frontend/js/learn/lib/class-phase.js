@@ -206,7 +206,7 @@ export function icsForClass(s, { now = Date.now(), alarmMin = 15, origin = '' } 
       `DTSTART:${stamp(s.plannedStart)}`,
       `DTEND:${stamp(s.plannedEnd ?? s.plannedStart + (s.durationMin || 60) * MIN)}`,
       `SUMMARY:${esc(s.title)}`,
-      'LOCATION:MEASUR Live Class (online)',
+      'LOCATION:MAU VIRTUAL CLASS PLATFORM (online)',
       ...(origin ? [`URL:${origin}/#/classes/${s.id}`] : []),
       'BEGIN:VALARM',
       'ACTION:DISPLAY',
